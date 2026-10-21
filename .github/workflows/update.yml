@@ -25,11 +25,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # Keep this in sync with engineVersion in dagger.json. `dagger develop`
-  # reconciles the module to whichever CLI version is installed here.
-  DAGGER_VERSION: v0.21.10
-
 jobs:
   update:
     # One leg per release-tracking package. fail-fast: false so a broken gcx
@@ -45,24 +40,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: Read Dagger version
+        # dagger.json engineVersion is the single pin (bumped by dagger-bump.yml).
+        run: echo "DAGGER_VERSION=$(jq -r .engineVersion dagger.json)" >> "$GITHUB_ENV"
+
       - name: Install Dagger CLI
-        # Install-only: with no call/verb inputs the action just installs the
-        # pinned CLI to PATH. Version comes from DAGGER_VERSION so the pin
-        # check below still guards a single source of truth.
         uses: dagger/dagger-for-github@v8.4.1
         with:
           version: ${{ env.DAGGER_VERSION }}
-
-      - name: Check Dagger version pin
-        # dagger.json engineVersion and DAGGER_VERSION must match — otherwise
-        # `dagger develop` silently reconciles the module and CI runs a
-        # different engine than a local checkout.
-        run: |
-          pinned="$(jq -r .engineVersion dagger.json)"
-          if [[ "${pinned}" != "${DAGGER_VERSION}" ]]; then
-            echo "::error title=dagger::dagger.json engineVersion (${pinned}) != DAGGER_VERSION (${DAGGER_VERSION})"
-            exit 1
-          fi
 
       - name: Generate module bindings
         run: dagger develop
@@ -94,21 +79,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
 
+      - name: Read Dagger version
+        # dagger.json engineVersion is the single pin (bumped by dagger-bump.yml).
+        run: echo "DAGGER_VERSION=$(jq -r .engineVersion dagger.json)" >> "$GITHUB_ENV"
+
       - name: Install Dagger CLI
-        # Install-only: with no call/verb inputs the action just installs the
-        # pinned CLI to PATH. Version comes from DAGGER_VERSION so the pin
-        # check below still guards a single source of truth.
         uses: dagger/dagger-for-github@v8.4.1
         with:
           version: ${{ env.DAGGER_VERSION }}
-
-      - name: Check Dagger version pin
-        run: |
-          pinned="$(jq -r .engineVersion dagger.json)"
-          if [[ "${pinned}" != "${DAGGER_VERSION}" ]]; then
-            echo "::error title=dagger::dagger.json engineVersion (${pinned}) != DAGGER_VERSION (${DAGGER_VERSION})"
-            exit 1
-          fi
 
       - name: Generate module bindings
         run: dagger develop
@@ -139,9 +117,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Read Dagger version
+        # dagger.json engineVersion is the single pin (bumped by dagger-bump.yml).
+        run: echo "DAGGER_VERSION=$(jq -r .engineVersion dagger.json)" >> "$GITHUB_ENV"
+
       - name: Install Dagger CLI
-        # Needed for the commit-message call below. Install-only: with no
-        # call/verb inputs the action just installs the pinned CLI to PATH.
         uses: dagger/dagger-for-github@v8.4.1
         with:
           version: ${{ env.DAGGER_VERSION }}
