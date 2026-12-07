@@ -17,6 +17,9 @@ prepare() {
 
 	# Pre-fetch modules so build() can run offline with a read-only source tree.
 	export GOPATH="$srcdir/gopath"
+	# Use the packaged go (makedepends), not a version-manager shim (mise, asdf)
+	# earlier on PATH: mise refuses to run in upstream's untrusted mise.toml.
+	export PATH="/usr/bin:$PATH"
 	export GOFLAGS='-modcacherw'
 	go mod download
 }
@@ -25,6 +28,7 @@ build() {
 	cd "$pkgname-$pkgver"
 
 	export GOPATH="$srcdir/gopath"
+	export PATH="/usr/bin:$PATH"
 	export CGO_CPPFLAGS="${CPPFLAGS}"
 	export CGO_CFLAGS="${CFLAGS}"
 	export CGO_CXXFLAGS="${CXXFLAGS}"
@@ -57,7 +61,11 @@ check() {
 	cd "$pkgname-$pkgver"
 
 	export GOPATH="$srcdir/gopath"
+	export PATH="/usr/bin:$PATH"
 	export GOFLAGS='-mod=readonly -modcacherw'
+	# Tests assert human-mode output; running under an AI agent (CLAUDECODE etc.)
+	# would flip gcx into agent mode. The explicit falsy value wins over detection.
+	export GCX_AGENT_MODE=0
 
 	# Upstream's full unit suite. cmd/gcx/root is excluded: its skills-drift
 	# test shells out to `git ls-files`, which needs a git checkout the
