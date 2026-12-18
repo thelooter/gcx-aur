@@ -7,7 +7,7 @@ pkgdesc='A CLI for managing Grafana Cloud resources, optimized for agentic usage
 arch=('x86_64' 'aarch64')
 url='https://github.com/grafana/gcx'
 license=('Apache-2.0')
-makedepends=('go>=1.26.3' 'git')
+makedepends=('go>=1.27.3' 'git')
 provides=('gcx')
 conflicts=('gcx')
 options=('!debug')
@@ -29,7 +29,10 @@ prepare() {
 	export GOPATH="$srcdir/gopath"
 	# Use the packaged go (makedepends), not a version-manager shim (mise, asdf)
 	# earlier on PATH: mise refuses to run in upstream's untrusted mise.toml.
+	# GOTOOLCHAIN=local: never auto-download a newer toolchain. Go unpacks it
+	# read-only (ignoring -modcacherw), which breaks makepkg cleaning $srcdir.
 	export PATH="/usr/bin:$PATH"
+	export GOTOOLCHAIN=local
 	export GOFLAGS='-modcacherw'
 	go mod download
 }
@@ -39,6 +42,7 @@ build() {
 
 	export GOPATH="$srcdir/gopath"
 	export PATH="/usr/bin:$PATH"
+	export GOTOOLCHAIN=local
 	export CGO_CPPFLAGS="${CPPFLAGS}"
 	export CGO_CFLAGS="${CFLAGS}"
 	export CGO_CXXFLAGS="${CXXFLAGS}"
@@ -72,6 +76,7 @@ check() {
 
 	export GOPATH="$srcdir/gopath"
 	export PATH="/usr/bin:$PATH"
+	export GOTOOLCHAIN=local
 	export GOFLAGS='-mod=readonly -modcacherw'
 	# Tests assert human-mode output; running under an AI agent (CLAUDECODE etc.)
 	# would flip gcx into agent mode. The explicit falsy value wins over detection.

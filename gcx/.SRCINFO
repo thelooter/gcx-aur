@@ -6,7 +6,7 @@ pkgbase = gcx
 	arch = x86_64
 	arch = aarch64
 	license = Apache-2.0
-	makedepends = go>=1.26.3
+	makedepends = go>=1.27.3
 	options = !debug
 	source = gcx-1.12.0.tar.gz::https://github.com/grafana/gcx/archive/refs/tags/v1.12.0.tar.gz
 	sha256sums = 477d193599aaaa4d76d4a768804a55eb1b5975c9169bd89d5103c3b8b4f4301d
